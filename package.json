@@ -1,0 +1,33 @@
+{
+  "name": "nastyhtml",
+  "version": "0.1.0",
+  "description": "Open corpus of nasty HTML inputs and a differential testing harness for HTML sanitizers.",
+  "type": "module",
+  "license": "MIT",
+  "author": "nastyhtml contributors",
+  "keywords": [
+    "xss",
+    "mxss",
+    "sanitizer",
+    "fuzzing",
+    "security",
+    "html",
+    "corpus",
+    "differential-testing"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "nastyhtml": "src/cli.js"
+  },
+  "scripts": {
+    "demo": "node src/cli.js run --target sanitize-html --target dompurify",
+    "test": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "dompurify": "^3.5.1",
+    "jsdom": "^31.3.0",
+    "sanitize-html": "^2.19.0"
+  }
+}

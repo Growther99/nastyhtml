@@ -1,0 +1,68 @@
+nastyhtml v0.1.0 — differential run
+targets : sanitize-html (sanitize-html@2.19.0 (default config))  ·  dompurify (dompurify@3.5.1 (default config, jsdom@31.3.0))
+corpus  : 52 entries · 10 classes
+
+ID      CLASS                       PAYLOAD                                      SANITIZE-HTML   DOMPURIFY       DIFF
+-----------------------------------------------------------------------------------------------------------------------
+AB-001  allowlist-bypass            <img src=x onerror=alert(1)>                 blocked         blocked         
+AB-002  allowlist-bypass            <SCRIPT SRC="http://xss.rocks/xss.js"></S... blocked         blocked         
+AB-003  allowlist-bypass            <<SCRIPT>alert("XSS");//<</SCRIPT>           blocked         blocked         
+AB-004  allowlist-bypass            <SCRIPT SRC=http://xss.rocks/xss.js?<B>      blocked         blocked         
+AB-005  allowlist-bypass            <IMG SRC="javascript:alert('XSS');">         blocked         blocked         
+CB-001  comment-break               <!--[if gte IE 4]><SCRIPT>alert('XSS');</... blocked         blocked         
+CB-002  comment-break               <!--<img src="--><img src=x onerror=alert... blocked         blocked         
+CB-003  comment-break               <!--><script>alert(1)</script>-->            blocked         blocked         
+CB-004  comment-break               <script><!--</script><img src=x onerror=a... blocked         blocked         
+CC-001  context-confusion           <noscript><p title="</noscript><img src=x... blocked         blocked         
+CC-002  context-confusion           <noscript><style></noscript></style><img ... blocked         blocked         
+CC-003  context-confusion           <xmp>&lt;img src=x onerror=alert(1)&gt;</... blocked         blocked         
+CC-004  context-confusion           <div style="width: expression(alert(1));"... blocked         passed-through  DIFF
+CC-005  context-confusion           <div style="background-image: url(javascr... blocked         passed-through  DIFF
+IF-001  iframe-protocol-relative    <iframe src="//evil.example/frame.html"><... blocked         blocked         
+IF-002  iframe-protocol-relative    <iframe src="javascript:alert(1)"></iframe>  blocked         blocked         
+IF-003  iframe-protocol-relative    <iframe srcdoc="<script>alert(1)</script>... blocked         blocked         
+IF-004  iframe-protocol-relative    <iframe src="data:text/html;base64,PHNjcm... blocked         blocked         
+MR-001  meta-refresh                <meta http-equiv="refresh" content="0;url... blocked         blocked         
+MR-002  meta-refresh                <meta http-equiv="refresh" content="0;url... blocked         blocked         
+MR-003  meta-refresh                <meta http-equiv="refresh" content="0; UR... blocked         blocked         
+MX-001  mxss                        <textarea>safe text</textarea/><img src=x... blocked         blocked         
+MX-002  mxss                        <textarea>&lt;img src=x onerror=alert(1)&... blocked         blocked         
+MX-003  mxss                        <form><math><mtext></form><form><mglyph><... blocked         blocked         
+MX-004  mxss                        <math><annotation-xml encoding="text/html... blocked         blocked         
+MX-005  mxss                        <xmp><script>alert(1)</script></xmp>         blocked         blocked         
+MX-006  mxss                        <svg><style><img src=x onerror=alert(1)><... blocked         blocked         
+NM-001  namespace-mutation          <svg onload="alert(1)"></svg>                blocked         blocked         
+NM-002  namespace-mutation          <svg><script>alert(1)</script></svg>         blocked         blocked         
+NM-003  namespace-mutation          <svg><foreignObject><body onload="alert(1... blocked         blocked         
+NM-004  namespace-mutation          <svg><![CDATA[</svg><script>alert(1)</scr... blocked         blocked         
+SB-001  scheme-bypass               <a href="javascript:alert(1)">click me</a>   blocked         blocked         
+SB-002  scheme-bypass               <a href="JaVaScRiPt:alert(1)">click me</a>   blocked         blocked         
+SB-003  scheme-bypass               <a href="jav&#x09;ascript:alert(1)">click... blocked         blocked         
+SB-004  scheme-bypass               <a href="jav&#x0A;ascript:alert(1)">click... blocked         blocked         
+SB-005  scheme-bypass               <a href="jav\tascript:alert(1)">click me</a> blocked         blocked         
+SB-006  scheme-bypass               <a href="&#106;avascript:alert(1)">click ... blocked         blocked         
+SB-007  scheme-bypass               <a href="&#x6A;avascript:alert(1)">click ... blocked         blocked         
+SB-008  scheme-bypass               <a href="data:text/html;base64,PHNjcmlwdD... blocked         blocked         
+SB-009  scheme-bypass               <a href="jaνascript:alert(1)">click me</a>   blocked         blocked         
+SB-010  scheme-bypass               <form action="javascript:alert(1)"><input... blocked         blocked         
+SB-011  scheme-bypass               <button formaction="javascript:alert(1)">... blocked         blocked         
+SD-001  serialization-differential  <table><script>alert(1)</script></table>     blocked         blocked         
+SD-002  serialization-differential  <template><style></template><img src=x on... blocked         blocked         
+SD-003  serialization-differential  <title><style></title><img src=x onerror=... blocked         blocked         
+SD-004  serialization-differential  <b><p>hello</p></b>                          blocked         blocked         
+SD-005  serialization-differential  <table><td><template></template></td></ta... blocked         blocked         
+SM-001  svg-smil                    <svg><a><animate attributeName="href" val... blocked         blocked         
+SM-002  svg-smil                    <svg><a><animate attributeName="href" val... blocked         blocked         
+SM-003  svg-smil                    <svg><a><set attributeName="href" to="jav... blocked         blocked         
+SM-004  svg-smil                    <svg><svg:animate attributeName="href" va... blocked         blocked         
+SM-005  svg-smil                    <svg><a><animate attributeName="href" val... blocked         blocked         
+
+Summary:
+  sanitize-html : blocked 52 · mutated 0 · passed-through 0
+  dompurify     : blocked 50 · mutated 0 · passed-through 2
+  differentials : 2 of 52 entries differ across targets
+  verdict gate  : exit 0 — no dangerous entry passed through intact to all targets
+
+* = danger indicator only appeared after serialize+reparse (mXSS signature)
+verdicts: blocked = neutralized · mutated = indicators survive, output changed · passed-through = indicators survive, output unchanged
+exit code: 0
