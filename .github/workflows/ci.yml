@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - name: Install dev dependencies (sanitizers + jsdom are dev-time only)
+        run: npm ci
+      - name: Unit and integration tests
+        run: npm test
+      - name: Differential run (exit code is the CI gate)
+        run: |
+          node src/cli.js run --target sanitize-html --target dompurify
+          echo "exit code semantics: non-zero iff a dangerous corpus entry passed through intact to ALL targets"
