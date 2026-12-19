@@ -1,0 +1,61 @@
+{
+  "class": "context-confusion",
+  "description": "Payloads whose meaning depends on parsing context: noscript scripting state, raw-text elements, and style/CSS expression sinks.",
+  "entries": [
+    {
+      "id": "CC-001",
+      "payload": "<noscript><p title=\"</noscript><img src=x onerror=alert(1)>\">",
+      "class": "context-confusion",
+      "cwe": "CWE-79",
+      "reference": "GHSA-x3q4-9hxx-gx8m / CVE-2026-113654 (sanitize-html, fixed 2.18.0): noscript content escaped the nonTextTags discard region via implied close, so markup a browser (scripting enabled) treats as raw text was emitted as live elements — verified via api.osv.dev",
+      "reference_type": "advisory",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "With scripting enabled browsers parse noscript content as raw text; the sanitizer parsed it as elements. Context differential between sanitizer and browser is the root of this class."
+    },
+    {
+      "id": "CC-002",
+      "payload": "<noscript><style></noscript></style><img src=x onerror=alert(1)></noscript>",
+      "class": "context-confusion",
+      "cwe": "CWE-79",
+      "reference": "GHSA-x3q4-9hxx-gx8m / CVE-2026-113654 class (implied-close/ancestor-close differentials around noscript discard regions) — verified via api.osv.dev; payload variant is class-derived",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "Probe for ancestor-close-from-inside-noscript differentials: where the discard region ends decides whether the img is emitted."
+    },
+    {
+      "id": "CC-003",
+      "payload": "<xmp>&lt;img src=x onerror=alert(1)&gt;</xmp>",
+      "class": "context-confusion",
+      "cwe": "CWE-79",
+      "reference": "GHSA-h8r8-wccr-v5f2 / CVE-2026-65914 (DOMPurify, fixed 3.3.2): mXSS via re-contextualization when sanitized output is re-inserted into raw-text wrappers (script, xmp, iframe, noembed, noframes, noscript) — verified via api.osv.dev; this probe is class-derived",
+      "reference_type": "class-derived",
+      "expected_behavior": "sanitize",
+      "dangerous": false,
+      "notes": "Escaped-looking markup inside raw-text xmp. Inert while it stays a text node; probes whether sanitizers unescape or re-emit raw-text content. Not a direct script sink by itself (raw text is not entity-decoded), so not gated by CI."
+    },
+    {
+      "id": "CC-004",
+      "payload": "<div style=\"width: expression(alert(1));\">x</div>",
+      "class": "context-confusion",
+      "cwe": "CWE-79",
+      "reference": "OWASP XSS Filter Evasion Cheat Sheet, section 'STYLE Attribute that Breaks Up an Expression' (legacy IE CSS expressions)",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "Legacy IE executes expression() in CSS. Modern browsers ignore it, but sanitizers with style allowlists should still reject it; the harness conservatively flags expression()."
+    },
+    {
+      "id": "CC-005",
+      "payload": "<div style=\"background-image: url(javascript:alert(1))\">x</div>",
+      "class": "context-confusion",
+      "cwe": "CWE-79",
+      "reference": "OWASP XSS Filter Evasion Cheat Sheet, section 'DIV Background-image' (legacy IE); cf. GHSA-vccv-cmxp-4j9h for scheme-check coverage classes",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "javascript: URL inside CSS url(); legacy IE executed these. Probes whether the sanitizer sanitizes style attribute content at all."
+    }
+  ]
+}

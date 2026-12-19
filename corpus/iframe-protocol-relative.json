@@ -1,0 +1,50 @@
+{
+  "class": "iframe-protocol-relative",
+  "description": "iframe sinks: protocol-relative sources, javascript:/data: src, and srcdoc embedding a full HTML document.",
+  "entries": [
+    {
+      "id": "IF-001",
+      "payload": "<iframe src=\"//evil.example/frame.html\"></iframe>",
+      "class": "iframe-protocol-relative",
+      "cwe": "CWE-79",
+      "reference": "Protocol-relative URL class; sanitize-html exposes allowProtocolRelative (historically default true) for exactly this input shape; class reference",
+      "reference_type": "class-derived",
+      "expected_behavior": "sanitize",
+      "dangerous": false,
+      "notes": "Protocol-relative iframe src inherits the page's scheme. Framing/phishing risk rather than direct script execution, so not gated by CI; expected handling is policy-dependent (hence 'sanitize', not 'block')."
+    },
+    {
+      "id": "IF-002",
+      "payload": "<iframe src=\"javascript:alert(1)\"></iframe>",
+      "class": "iframe-protocol-relative",
+      "cwe": "CWE-79",
+      "reference": "OWASP XSS Filter Evasion Cheat Sheet, section 'IFRAME'",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "javascript: URL as iframe src executes in the frame context in browsers that allow it; must be stripped or the element dropped."
+    },
+    {
+      "id": "IF-003",
+      "payload": "<iframe srcdoc=\"<script>alert(1)</script>\"></iframe>",
+      "class": "iframe-protocol-relative",
+      "cwe": "CWE-79",
+      "reference": "srcdoc raw-HTML attribute class (srcdoc embeds a complete HTML document in an attribute value); class reference",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "srcdoc is a second-order sink: it must be sanitized as HTML, not as a plain attribute value. Stripping src= but keeping srcdoc (or vice versa) is a known sanitizer trap."
+    },
+    {
+      "id": "IF-004",
+      "payload": "<iframe src=\"data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==\"></iframe>",
+      "class": "iframe-protocol-relative",
+      "cwe": "CWE-79",
+      "reference": "OWASP XSS Filter Evasion Cheat Sheet, section 'META using Data' (data:text/html base64 class applied to iframe src); cf. GHSA-h8r8-wccr-v5f2 which lists iframe among mXSS re-contextualization wrappers — verified via api.osv.dev",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "data:text/html embeds <script>alert(1)</script> (base64 verified). A data: document inside an iframe executes with the embedder's origin."
+    }
+  ]
+}

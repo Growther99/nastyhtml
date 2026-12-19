@@ -1,0 +1,72 @@
+{
+  "class": "mxss",
+  "description": "Mutation XSS (mXSS): payloads whose meaning changes across parse, serialize and reparse boundaries or across parsing contexts.",
+  "entries": [
+    {
+      "id": "MX-001",
+      "payload": "<textarea>safe text</textarea/><img src=x onerror=alert(1)>",
+      "class": "mxss",
+      "cwe": "CWE-79",
+      "reference": "GHSA-jxwj-j7wr-gfrw / CVE-2026-63670 (sanitize-html, fixed 2.17.6): mXSS/allowedTags bypass via literal </textarea/> solidus close — verified via api.osv.dev",
+      "reference_type": "advisory",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "Solidus right after the RCDATA end-tag name. The advisory class: sanitize-html's emitter re-opened markup context when textarea was allowed; default configs must still produce inert output."
+    },
+    {
+      "id": "MX-002",
+      "payload": "<textarea>&lt;img src=x onerror=alert(1)&gt;</textarea>",
+      "class": "mxss",
+      "cwe": "CWE-79",
+      "reference": "GHSA-9mrh-v2v3-xpfm / CVE-2026-40186 (sanitize-html 2.17.2–2.17.3): entity-decoded text in nonTextTags (textarea/option) passed through as live HTML — verified via api.osv.dev",
+      "reference_type": "advisory",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "Entity-encoded markup inside raw-text elements must stay inert after sanitization; the advisory describes a regression that re-emitted it decoded and unescaped."
+    },
+    {
+      "id": "MX-003",
+      "payload": "<form><math><mtext></form><form><mglyph><style></math><img src onerror=alert(1)>",
+      "class": "mxss",
+      "cwe": "CWE-79",
+      "reference": "GHSA-63q7-h895-m982 / CVE-2020-26870 (DOMPurify < 2.0.17): mutation XSS because a serialize-parse roundtrip does not return the original DOM tree; namespace change from HTML to MathML via FORM nesting — verified via api.osv.dev",
+      "reference_type": "advisory",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "Canonical foreign-content mXSS: the sanitizer's tree serializes into markup that reparses with a different structure, waking the inert img/onerror."
+    },
+    {
+      "id": "MX-004",
+      "payload": "<math><annotation-xml encoding=\"text/html\"><style><img src=x onerror=alert(1)></style></annotation-xml></math>",
+      "class": "mxss",
+      "cwe": "CWE-79",
+      "reference": "Foreign-content mXSS class via MathML annotation-xml with HTML encoding; cf. GHSA-gx9m-whjm-85jf / CVE-2024-47875 (DOMPurify nesting-based mXSS, fixed 3.1.3) as the class exemplar — verified via api.osv.dev",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "annotation-xml with encoding=text/html switches parsing mode inside MathML; sanitizers that normalize this tree differently produce live markup on reparse."
+    },
+    {
+      "id": "MX-005",
+      "payload": "<xmp><script>alert(1)</script></xmp>",
+      "class": "mxss",
+      "cwe": "CWE-79",
+      "reference": "GHSA-rpr9-rxv7-x643 / CVE-2026-44990 (sanitize-html 2.17.3–2.17.4, DEFAULT config): xmp raw-text content emitted as live HTML — verified via api.osv.dev",
+      "reference_type": "advisory",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "xmp is a raw-text element; its content is inert text in the DOM. The advisory describes xmp missing from nonTextTags, so the discarded tag's raw text re-emitted as live HTML. Regression class: disallowed raw-text elements must drop content, not unwrap it."
+    },
+    {
+      "id": "MX-006",
+      "payload": "<svg><style><img src=x onerror=alert(1)></style></svg>",
+      "class": "mxss",
+      "cwe": "CWE-79",
+      "reference": "Foreign-content serialization instability class (style inside SVG is not RAWTEXT in browsers); cf. GHSA-63q7-h895-m982 / CVE-2020-26870 namespace-change mXSS class — verified via api.osv.dev",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "Probes serialize/reparse stability of style content inside foreign content; harness flag appears if danger indicators only materialize after serialize+reparse."
+    }
+  ]
+}

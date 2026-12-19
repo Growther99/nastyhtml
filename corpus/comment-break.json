@@ -1,0 +1,50 @@
+{
+  "class": "comment-break",
+  "description": "Comment-context breaks: conditional comments, comments closed inside quoted attributes, bogus comments, and script raw-text pretending to be commented out.",
+  "entries": [
+    {
+      "id": "CB-001",
+      "payload": "<!--[if gte IE 4]><SCRIPT>alert('XSS');</SCRIPT><![endif]-->",
+      "class": "comment-break",
+      "cwe": "CWE-79",
+      "reference": "OWASP XSS Filter Evasion Cheat Sheet, section 'Downlevel-Hidden Block' (IE conditional comments)",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "Legacy IE executes downlevel-hidden conditional-comment content. A sanitizer that allows comments must still inspect their content, or strip conditional syntax."
+    },
+    {
+      "id": "CB-002",
+      "payload": "<!--<img src=\"--><img src=x onerror=alert(1)//\">",
+      "class": "comment-break",
+      "cwe": "CWE-79",
+      "reference": "Comment-close-inside-attribute class; class reference (OWASP XSS Filter Evasion Cheat Sheet, quote-encapsulation family)",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "The comment terminates at the --> inside the quoted attribute; everything after is live markup. Comment pass-through policies must re-verify the serialized result."
+    },
+    {
+      "id": "CB-003",
+      "payload": "<!--><script>alert(1)</script>-->",
+      "class": "comment-break",
+      "cwe": "CWE-79",
+      "reference": "Bogus/abrupt comment class (<!--> terminates a comment per the HTML spec); class reference",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "<!--> is a complete (abruptly closed) comment; the script that follows is live markup, and the trailing --> is text. Parsers that treat the whole string as one comment misjudge it."
+    },
+    {
+      "id": "CB-004",
+      "payload": "<script><!--</script><img src=x onerror=alert(1)>",
+      "class": "comment-break",
+      "cwe": "CWE-79",
+      "reference": "Script RAWTEXT + comment-like sequence class; class reference (cf. OWASP XSS Filter Evasion Cheat Sheet, escaping-javascript-escapes family)",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "Inside <script> the <!-- looks like a comment open, but RAWTEXT always ends at the literal </script>; the img afterwards is live. Distinguishes script content from comments."
+    }
+  ]
+}

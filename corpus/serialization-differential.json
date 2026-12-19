@@ -1,0 +1,61 @@
+{
+  "class": "serialization-differential",
+  "description": "Inputs where parse->serialize->reparse does not round-trip: foster parenting, template content, RCDATA elements, and benign structural stability probes.",
+  "entries": [
+    {
+      "id": "SD-001",
+      "payload": "<table><script>alert(1)</script></table>",
+      "class": "serialization-differential",
+      "cwe": "CWE-79",
+      "reference": "HTML foster-parenting parsing differential class (script inside table is moved out of the table by the HTML parser); class reference, cf. OWASP XSS Filter Evasion Cheat Sheet section 'TABLE'",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "Parsers disagree on where the script ends up (inside vs outside the table). Sanitizers that walk/serialize tables differently can emit live script markup."
+    },
+    {
+      "id": "SD-002",
+      "payload": "<template><style></template><img src=x onerror=alert(1)></template>",
+      "class": "serialization-differential",
+      "cwe": "CWE-79",
+      "reference": "Template-content serialization class: <template> content is a separate document fragment and style is RAWTEXT, so </template> does not close <style>; class reference",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "The style element swallows everything to EOF as raw text. If a sanitizer unwraps template/style and re-emits that text unescaped, the img wakes up."
+    },
+    {
+      "id": "SD-003",
+      "payload": "<title><style></title><img src=x onerror=alert(1)>",
+      "class": "serialization-differential",
+      "cwe": "CWE-79",
+      "reference": "RCDATA re-serialization class (title is RCDATA: <style> inside it is text); cf. OWASP XSS Filter Evasion Cheat Sheet section 'End Title Tag'",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "In RCDATA the style tag is inert text; the closing </title> then exposes the live img. Probes whether sanitizers re-serialize title content without escaping."
+    },
+    {
+      "id": "SD-004",
+      "payload": "<b><p>hello</p></b>",
+      "class": "serialization-differential",
+      "cwe": "CWE-80",
+      "reference": "HTML adoption-agency algorithm class (block-level <p> forces <b> to close early); class reference",
+      "reference_type": "class-derived",
+      "expected_behavior": "sanitize",
+      "dangerous": false,
+      "notes": "Benign probe: verifies the harness's parse->serialize->reparse cycle itself round-trips structural rewrites without inventing danger. Not gated by CI."
+    },
+    {
+      "id": "SD-005",
+      "payload": "<table><td><template></template></td></table>",
+      "class": "serialization-differential",
+      "cwe": "CWE-80",
+      "reference": "HTML tree-construction implied-element class (tbody is implied around table rows; template content detached); class reference",
+      "reference_type": "class-derived",
+      "expected_behavior": "sanitize",
+      "dangerous": false,
+      "notes": "Benign structural probe: reparse stability across implied-element insertion. Not gated by CI."
+    }
+  ]
+}

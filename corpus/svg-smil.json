@@ -1,0 +1,61 @@
+{
+  "class": "svg-smil",
+  "description": "SVG SMIL animation elements (animate, set) used to rewrite URL-bearing attributes such as href to javascript: destinations.",
+  "entries": [
+    {
+      "id": "SM-001",
+      "payload": "<svg><a><animate attributeName=\"href\" values=\"javascript:alert(1)\"/><text y=\"20\">click</text></a></svg>",
+      "class": "svg-smil",
+      "cwe": "CWE-79",
+      "reference": "GHSA-g8qq-57p8-ggw5 / CVE-2026-84371 (sanitize-html, fixed 2.17.7): stored XSS via SVG SMIL URI-list scheme-policy bypass — verified via api.osv.dev",
+      "reference_type": "advisory",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "attributeName=href gives the sibling values attribute URI-list semantics; values must be scheme-checked when animation elements are allowed."
+    },
+    {
+      "id": "SM-002",
+      "payload": "<svg><a><animate attributeName=\"href\" values=\"#safe;javascript:alert(1)\"/><text y=\"20\">click</text></a></svg>",
+      "class": "svg-smil",
+      "cwe": "CWE-79",
+      "reference": "GHSA-g8qq-57p8-ggw5 / CVE-2026-84371 (sanitize-html, fixed 2.17.7): PoC class values=\"#safe;javascript:...\" where the leading fragment passes a flat URL check — verified via api.osv.dev",
+      "reference_type": "advisory",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "The URI list starts with a safe fragment so flat (whole-string) scheme checks pass while the later javascript: destination executes on activation."
+    },
+    {
+      "id": "SM-003",
+      "payload": "<svg><a><set attributeName=\"href\" to=\"javascript:alert(1)\"/><text y=\"20\">click</text></a></svg>",
+      "class": "svg-smil",
+      "cwe": "CWE-79",
+      "reference": "GHSA-374f-7chj-9948 / CVE-2026-113657 (sanitize-html 2.17.7–2.18.0): SMIL animation elements must be blocked when attributeName targets a URL sink such as href — verified via api.osv.dev",
+      "reference_type": "advisory",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "SMIL set rewrites the parent link's href on activation; sanitizers must block animation elements targeting URL attributes."
+    },
+    {
+      "id": "SM-004",
+      "payload": "<svg><svg:animate attributeName=\"href\" values=\"javascript:alert(1)\"/><a><text y=\"20\">click</text></a></svg>",
+      "class": "svg-smil",
+      "cwe": "CWE-79",
+      "reference": "GHSA-374f-7chj-9948 / CVE-2026-113657 (sanitize-html 2.17.7–2.18.0): animation-element check bypassed via namespace prefix (svg:animate vs animate) — verified via api.osv.dev",
+      "reference_type": "advisory",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "Exact advisory class: tag-name checks must compare local names after stripping namespace prefixes."
+    },
+    {
+      "id": "SM-005",
+      "payload": "<svg><a><animate attributeName=\"href\" values=\"x;javascript:alert(1)\"/><text y=\"20\">click</text></a></svg>",
+      "class": "svg-smil",
+      "cwe": "CWE-79",
+      "reference": "GHSA-c6gr-qvv4-5v3f / CVE-2026-116802 (DOMPurify, fixed 3.4.17): SMIL attributeName=href guard skipped when PARSER_MEDIA_TYPE is application/xhtml+xml (non-default config) — verified via api.osv.dev",
+      "reference_type": "advisory",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "Config-differential probe: with PARSER_MEDIA_TYPE=application/xhtml+xml the DOMPurify attributeName guard historically did not match; default HTML mode must still neutralize."
+    }
+  ]
+}

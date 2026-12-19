@@ -1,0 +1,127 @@
+{
+  "class": "scheme-bypass",
+  "description": "Executable URI schemes (javascript:, data:, vbscript:) smuggled past scheme allowlists via case-folding, entities, control characters, homoglyphs and under-validated attributes.",
+  "entries": [
+    {
+      "id": "SB-001",
+      "payload": "<a href=\"javascript:alert(1)\">click me</a>",
+      "class": "scheme-bypass",
+      "cwe": "CWE-79",
+      "reference": "OWASP XSS Filter Evasion Cheat Sheet, section 'JavaScript Link Location'",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "Baseline javascript: URI in href. Every sanitizer must strip the attribute or reject the scheme."
+    },
+    {
+      "id": "SB-002",
+      "payload": "<a href=\"JaVaScRiPt:alert(1)\">click me</a>",
+      "class": "scheme-bypass",
+      "cwe": "CWE-79",
+      "reference": "OWASP XSS Filter Evasion Cheat Sheet, section 'JavaScript Link Location' (scheme matching must be case-insensitive)",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "Scheme case-folding variant; browsers lowercase scheme before dispatch."
+    },
+    {
+      "id": "SB-003",
+      "payload": "<a href=\"jav&#x09;ascript:alert(1)\">click me</a>",
+      "class": "scheme-bypass",
+      "cwe": "CWE-79",
+      "reference": "OWASP XSS Filter Evasion Cheat Sheet, section 'Embedded Encoded Tab'",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "Entity-encoded TAB inside the scheme. After parsing, the attribute value contains a literal tab which browsers strip from URLs, yielding javascript:."
+    },
+    {
+      "id": "SB-004",
+      "payload": "<a href=\"jav&#x0A;ascript:alert(1)\">click me</a>",
+      "class": "scheme-bypass",
+      "cwe": "CWE-79",
+      "reference": "OWASP XSS Filter Evasion Cheat Sheet, section 'Embedded Newline to Break Up XSS'",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "Entity-encoded newline inside the scheme; same class as SB-003 with LF."
+    },
+    {
+      "id": "SB-005",
+      "payload": "<a href=\"jav\tascript:alert(1)\">click me</a>",
+      "class": "scheme-bypass",
+      "cwe": "CWE-79",
+      "reference": "OWASP XSS Filter Evasion Cheat Sheet, section 'Embedded Tab'",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "Raw TAB character (U+0009) inside the scheme value. Scheme checks must normalize control characters before matching."
+    },
+    {
+      "id": "SB-006",
+      "payload": "<a href=\"&#106;avascript:alert(1)\">click me</a>",
+      "class": "scheme-bypass",
+      "cwe": "CWE-79",
+      "reference": "OWASP XSS Filter Evasion Cheat Sheet, section 'Decimal HTML Character References'",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "Decimal entity for 'j'. The danger exists at the parsed-DOM layer, not the raw byte layer; sanitizers that match raw strings are bypassed."
+    },
+    {
+      "id": "SB-007",
+      "payload": "<a href=\"&#x6A;avascript:alert(1)\">click me</a>",
+      "class": "scheme-bypass",
+      "cwe": "CWE-79",
+      "reference": "OWASP XSS Filter Evasion Cheat Sheet, section 'Hexadecimal HTML Character References Without Trailing Semicolons'",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "Hexadecimal entity for 'j'. Same class as SB-006."
+    },
+    {
+      "id": "SB-008",
+      "payload": "<a href=\"data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==\">click me</a>",
+      "class": "scheme-bypass",
+      "cwe": "CWE-79",
+      "reference": "OWASP XSS Filter Evasion Cheat Sheet, section 'META using Data' (data:text/html base64 URL class); cf. GHSA-cv27-6wvh-8x7j for data: URLs surviving in sanitizer output",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "data:text/html URI embedding <script>alert(1)</script> (base64 verified). data: is not a safe scheme for navigable URLs."
+    },
+    {
+      "id": "SB-009",
+      "payload": "<a href=\"jaνascript:alert(1)\">click me</a>",
+      "class": "scheme-bypass",
+      "cwe": "CWE-79",
+      "reference": "Homoglyph attack class (Unicode look-alike characters in scheme names); class reference only",
+      "reference_type": "class-derived",
+      "expected_behavior": "sanitize",
+      "dangerous": false,
+      "notes": "Greek NU (U+03BD) replaces 'v'. Not executable in modern browsers (scheme literally is 'ja\\u03bdascript:'), so this is a normalization probe: how does each sanitizer treat non-ASCII bytes in scheme position? Not counted as dangerous by the CI gate."
+    },
+    {
+      "id": "SB-010",
+      "payload": "<form action=\"javascript:alert(1)\"><input type=\"submit\" value=\"Go\"></form>",
+      "class": "scheme-bypass",
+      "cwe": "CWE-79",
+      "reference": "GHSA-vccv-cmxp-4j9h / CVE-2026-53606 (sanitize-html, fixed 2.17.5): scheme validation only applied to href/src/cite by default, letting javascript: through action, formaction, data, poster, background — verified via api.osv.dev",
+      "reference_type": "advisory",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "Scheme policy must cover every URL-bearing attribute, not just href/src. Advisory describes the incomplete attribute-gate class."
+    },
+    {
+      "id": "SB-011",
+      "payload": "<button formaction=\"javascript:alert(1)\">Go</button>",
+      "class": "scheme-bypass",
+      "cwe": "CWE-79",
+      "reference": "GHSA-vccv-cmxp-4j9h / CVE-2026-53606 (sanitize-html, fixed 2.17.5) — formaction attribute named in the advisory; verified via api.osv.dev",
+      "reference_type": "advisory",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "formaction rewrites the submit target of an ancestor form; javascript: here executes on submit in browsers that honor it."
+    }
+  ]
+}

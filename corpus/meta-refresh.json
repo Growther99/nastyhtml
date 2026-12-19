@@ -1,0 +1,39 @@
+{
+  "class": "meta-refresh",
+  "description": "meta http-equiv=refresh carrying an executable destination (javascript:/data:) inside the content attribute, where scheme checks often do not look.",
+  "entries": [
+    {
+      "id": "MR-001",
+      "payload": "<meta http-equiv=\"refresh\" content=\"0;url=javascript:alert(1)\">",
+      "class": "meta-refresh",
+      "cwe": "CWE-79",
+      "reference": "GHSA-cv27-6wvh-8x7j / CVE-2026-113661 (sanitize-html, fixed 2.18.0): meta http-equiv=refresh content still ships javascript:/data: URLs when meta is allowed — verified via api.osv.dev; also OWASP XSS Filter Evasion Cheat Sheet, section 'META'",
+      "reference_type": "advisory",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "The URL lives inside an attribute value (content), not in a URL-bearing attribute name; scheme policies keyed on attribute names miss it."
+    },
+    {
+      "id": "MR-002",
+      "payload": "<meta http-equiv=\"refresh\" content=\"0;url=data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==\">",
+      "class": "meta-refresh",
+      "cwe": "CWE-79",
+      "reference": "GHSA-cv27-6wvh-8x7j / CVE-2026-113661 (sanitize-html, fixed 2.18.0): data: URLs in meta refresh content — verified via api.osv.dev; also OWASP XSS Filter Evasion Cheat Sheet, section 'META using Data'",
+      "reference_type": "advisory",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "data:text/html base64 embeds <script>alert(1)</script> (base64 verified). Nothing on the page looks like a URL scheme until the refresh fires."
+    },
+    {
+      "id": "MR-003",
+      "payload": "<meta http-equiv=\"refresh\" content=\"0; URL=http://;URL=javascript:alert(1);\">",
+      "class": "meta-refresh",
+      "cwe": "CWE-79",
+      "reference": "OWASP XSS Filter Evasion Cheat Sheet, section 'META with Additional URL Parameter'; cf. GHSA-cv27-6wvh-8x7j for the meta-refresh scheme-check class",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "First URL= looks safe (http://); naive 'does content start with a safe URL' checks pass while the second URL= wins in browser parsing."
+    }
+  ]
+}

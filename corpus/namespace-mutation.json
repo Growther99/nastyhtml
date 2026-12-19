@@ -1,0 +1,50 @@
+{
+  "class": "namespace-mutation",
+  "description": "Payloads exploiting the HTML/foreign-content namespace boundary: svg event handlers, script inside SVG, foreignObject re-entry into HTML, CDATA parsing differences.",
+  "entries": [
+    {
+      "id": "NM-001",
+      "payload": "<svg onload=\"alert(1)\"></svg>",
+      "class": "namespace-mutation",
+      "cwe": "CWE-79",
+      "reference": "SVG event handler class inside HTML foreign content; cf. GHSA-63q7-h895-m982 / CVE-2020-26870 which describes HTML<->foreign namespace changes as the mXSS root cause — verified via api.osv.dev; payload is class-derived",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "<svg> in an HTML document is foreign content; onload is a live event attribute there. Sanitizers that copy SVG subtrees through must strip event handlers."
+    },
+    {
+      "id": "NM-002",
+      "payload": "<svg><script>alert(1)</script></svg>",
+      "class": "namespace-mutation",
+      "cwe": "CWE-79",
+      "reference": "Script-in-SVG class (script inside foreign content executes in browsers; XML-mode parsers may treat content as inert text); class reference",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "Classic HTML-vs-XML namespace differential: browsers execute svg-resident script; sanitizer parsers that treat svg children as inert text can pass it through."
+    },
+    {
+      "id": "NM-003",
+      "payload": "<svg><foreignObject><body onload=\"alert(1)\"></body></foreignObject></svg>",
+      "class": "namespace-mutation",
+      "cwe": "CWE-79",
+      "reference": "foreignObject namespace re-entry class (HTML content inside SVG foreign content); class reference",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "foreignObject re-opens an HTML parsing context inside SVG; element/attribute rules from the SVG world do not apply to its subtree."
+    },
+    {
+      "id": "NM-004",
+      "payload": "<svg><![CDATA[</svg><script>alert(1)</script>]]>",
+      "class": "namespace-mutation",
+      "cwe": "CWE-79",
+      "reference": "CDATA parsing-differential class; cf. OWASP XSS Filter Evasion Cheat Sheet section 'XML Data Island with CDATA Obfuscation' (legacy IE) — payload is class-derived",
+      "reference_type": "class-derived",
+      "expected_behavior": "block",
+      "dangerous": true,
+      "notes": "CDATA sections are raw text in foreign content but bogus comments in HTML content; sanitizers that strip the svg wrapper and re-serialize the CDATA text unescaped turn inert text into live script."
+    }
+  ]
+}
