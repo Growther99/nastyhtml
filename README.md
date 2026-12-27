@@ -1,5 +1,30 @@
 # nastyhtml
 
+[![CI](https://github.com/Growther99/nastyhtml/actions/workflows/ci.yml/badge.svg)](https://github.com/Growther99/nastyhtml/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**Who this is for:** maintainers and integrators of HTML sanitizers who want
+one shared, provenance-tracked corpus to test against — and to see where
+sanitizers *differ* on the same hostile input, which single-vendor test
+suites cannot show.
+
+**One-command demo:**
+
+```bash
+git clone https://github.com/Growther99/nastyhtml && cd nastyhtml
+npm install && node src/cli.js run --target sanitize-html --target dompurify
+# corpus: 52 entries, 10 classes; differentials: 2 of 52 (2026-12-27)
+```
+
+**Limitations, honestly:** danger indicators are conservative heuristics,
+not proof of exploitability; two adapters with default configs today.
+Corpus statistics: [docs/corpus-stats.md](docs/corpus-stats.md) · Adding a
+sanitizer: [docs/adapter-guide.md](docs/adapter-guide.md) · Security policy:
+[SECURITY.md](SECURITY.md) · Governance: [GOVERNANCE.md](GOVERNANCE.md) ·
+Changes: [CHANGELOG.md](CHANGELOG.md)
+
+---
+
 An open corpus of nasty HTML inputs and a differential testing harness for
 HTML sanitizers.
 
